@@ -1,10 +1,12 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"os"
 
 	"github.com/EvanHo31/gator/internal/config"
+	"github.com/EvanHo31/gator/internal/database"
 	_ "github.com/lib/pq"
 )
 
@@ -13,7 +15,9 @@ func main() {
 	if err != nil {
 		fmt.Printf("error reading config file: %v\n", err)
 	}
-	curState := initState(&cfg)
+	db, err := sql.Open("postgres", cfg.Db_url)
+	curState := initState(&cfg, db)
+	dbQueries := database.New(db)
 	cmds := initCommmands()
 	cmds.register("login", handlerLogin)
 	args := os.Args
