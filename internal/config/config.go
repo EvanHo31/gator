@@ -14,12 +14,13 @@ type Config struct {
 
 const configFileName = ".gatorconfig.json"
 
-func (c *Config) SetUser(username string) {
+func (c *Config) SetUser(username string) error {
 	c.Current_user_name = username
 	err := write(*c)
 	if err != nil {
-		fmt.Printf("error writing %s: %v\n", configFileName, err)
+		return fmt.Errorf("error writing %s: %v", configFileName, err)
 	}
+	return nil
 }
 
 func getFilePath() (string, error) {
