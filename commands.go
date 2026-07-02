@@ -1,6 +1,13 @@
 package main
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/EvanHo31/gator/internal/database"
+	"github.com/google/uuid"
+)
 
 type command struct {
 	name string
@@ -15,6 +22,8 @@ func initCommmands() commands {
 	c := commands{
 		handlers: map[string]func(*state, command) error{},
 	}
+	c.register("login", handlerLogin)
+	c.register("register", handlerRegister)
 	return c
 }
 
@@ -42,5 +51,26 @@ func handlerLogin(s *state, cmd command) error {
 		return err
 	}
 	fmt.Println("set username to", s.cfg.Current_user_name)
+	return nil
+}
+
+func handlerRegister(s *state, cmd command) error {
+	if len(cmd.args) == 0 {
+		return fmt.Errorf("%s requires a username!", cmd.name)
+	}
+	username := cmd.args[0]
+	args := database.CreateUserParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		Name:      username,
+	}
+	user, err := s.db.CreateUser(context.Background(), args)
+	if err != nil {
+		return err
+	}
+	s.cfg.SetUser(user.Name)
+	fmt.Println("Created a new user")
+	fmt.Printf("id: %v\ncreated_at: %v\nname: %s\n", user.ID, user.CreatedAt, user.Name)
 	return nil
 }
