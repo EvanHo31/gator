@@ -11,5 +11,8 @@ RETURNING *;
 -- name: GetUser :one
 Select * from users where users.name=$1;
 
+-- name: GetUsers :many
+Select * from users;
+
 -- name: Reset :exec
 delete from users;
