@@ -47,7 +47,11 @@ func handlerLogin(s *state, cmd command) error {
 		return fmt.Errorf("%s requires a username!", cmd.name)
 	}
 	username := cmd.args[0]
-	if err := s.cfg.SetUser(username); err != nil {
+	user, err := s.db.GetUser(context.Background(), username)
+	if err != nil {
+		return err
+	}
+	if err := s.cfg.SetUser(user.Name); err != nil {
 		return err
 	}
 	fmt.Println("set username to", s.cfg.Current_user_name)
