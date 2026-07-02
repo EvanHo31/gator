@@ -16,10 +16,9 @@ func main() {
 		fmt.Printf("error reading config file: %v\n", err)
 	}
 	db, err := sql.Open("postgres", cfg.Db_url)
-	curState := initState(&cfg, db)
 	dbQueries := database.New(db)
+	curState := initState(&cfg, dbQueries)
 	cmds := initCommmands()
-	cmds.register("login", handlerLogin)
 	args := os.Args
 	if len(args) <= 2 {
 		fmt.Println("not enough input")
