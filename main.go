@@ -20,7 +20,7 @@ func main() {
 	curState := initState(&cfg, dbQueries)
 	cmds := initCommmands()
 	args := os.Args
-	if len(args) <= 2 {
+	if len(args) < 2 {
 		fmt.Println("not enough input")
 		os.Exit(1)
 	}
