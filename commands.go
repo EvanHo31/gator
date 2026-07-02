@@ -25,6 +25,7 @@ func initCommmands() commands {
 	c.register("login", handlerLogin)
 	c.register("register", handlerRegister)
 	c.register("reset", handlerReset)
+	c.register("users", handlerUsers)
 	return c
 }
 
@@ -77,6 +78,21 @@ func handlerRegister(s *state, cmd command) error {
 	s.cfg.SetUser(user.Name)
 	fmt.Println("Created a new user")
 	fmt.Printf("id: %v\ncreated_at: %v\nname: %s\n", user.ID, user.CreatedAt, user.Name)
+	return nil
+}
+
+func handlerUsers(s *state, cmd command) error {
+	users, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return err
+	}
+	for _, user := range users {
+		cur := ""
+		if user.Name == s.cfg.Current_user_name {
+			cur = "(current)"
+		}
+		fmt.Println("*", user.Name, cur)
+	}
 	return nil
 }
 
