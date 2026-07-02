@@ -10,3 +10,6 @@ RETURNING *;
 
 -- name: GetUser :one
 Select * from users where users.name=$1;
+
+-- name: Reset :exec
+delete from users;
