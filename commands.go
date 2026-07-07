@@ -49,20 +49,6 @@ func (c *commands) register(name string, f func(*state, command) error) {
 	c.handlers[name] = f
 }
 
-func handlerAgg(s *state, cmd command) error {
-	// if len(cmd.args) == 0 {
-	// 	return fmt.Errorf("%s requires an url", cmd.name)
-	// }
-	// // url := cmd.args[0]
-	url := "https://www.wagslane.dev/index.xml"
-	feed, err := fetchFeed(context.Background(), url)
-	if err != nil {
-		return fmt.Errorf("Unable to fetch from %s\nerror: %v", url, err)
-	}
-	fmt.Printf("---RSSFeed---\n%v\n", *feed)
-	return nil
-}
-
 func handlerAddFeed(s *state, cmd command) error {
 	if len(cmd.args) < 2 {
 		return fmt.Errorf("%s requires 2 arguments: name, url", cmd.name)
