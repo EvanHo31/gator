@@ -26,6 +26,7 @@ func initCommmands() commands {
 	c.register("register", handlerRegister)
 	c.register("reset", handlerReset)
 	c.register("users", handlerUsers)
+	c.register("agg", handlerAgg)
 	return c
 }
 
@@ -98,4 +99,18 @@ func handlerUsers(s *state, cmd command) error {
 
 func handlerReset(s *state, cmd command) error {
 	return s.db.Reset(context.Background())
+}
+
+func handlerAgg(s *state, cmd command) error {
+	// if len(cmd.args) == 0 {
+	// 	return fmt.Errorf("%s requires an url", cmd.name)
+	// }
+	// // url := cmd.args[0]
+	url := "https://www.wagslane.dev/index.xml"
+	feed, err := fetchFeed(context.Background(), url)
+	if err != nil {
+		return fmt.Errorf("Unable to fetch from %s\nerror: %v", url, err)
+	}
+	fmt.Printf("---RSSFeed---\n%v\n", *feed)
+	return nil
 }
