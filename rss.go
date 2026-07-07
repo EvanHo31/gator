@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/xml"
+	"fmt"
 	"html"
 	"io"
 	"net/http"
@@ -15,6 +16,14 @@ type RSSFeed struct {
 		Description string    `xml:"description"`
 		Item        []RSSItem `xml:"item"`
 	} `xml:"channel"`
+}
+
+func (r *RSSFeed) PrintTitles() {
+	fmt.Printf("Channel-%s (%s)\n", r.Channel.Title, r.Channel.Link)
+	for idx, item := range r.Channel.Item {
+		fmt.Printf("  %d: %s\n", idx+1, item.Title)
+	}
+	fmt.Println("---------------")
 }
 
 type RSSItem struct {
