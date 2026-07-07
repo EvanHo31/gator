@@ -101,10 +101,6 @@ func handlerUsers(s *state, cmd command) error {
 	return nil
 }
 
-func handlerReset(s *state, cmd command) error {
-	return s.db.Reset(context.Background())
-}
-
 func handlerAgg(s *state, cmd command) error {
 	// if len(cmd.args) == 0 {
 	// 	return fmt.Errorf("%s requires an url", cmd.name)
