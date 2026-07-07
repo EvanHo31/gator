@@ -18,3 +18,14 @@ where feeds.url=$1;
 Select feeds.name as name, feeds.url as url , users.name as username from feeds
 left join users
     on feeds.user_id = users.id;
+
+-- name: MarkFeedFetched :one
+update feeds
+set updated_at=$2, last_fetch_at=$2
+where feeds.id=$1
+RETURNING *;
+
+-- name: GetNextFeedToFetch :one
+Select * from feeds
+order by feeds.last_fetch_at asc nulls first
+limit 1;
