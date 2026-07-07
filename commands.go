@@ -28,6 +28,7 @@ func initCommmands() commands {
 	c.register("users", handlerUsers)
 	c.register("agg", handlerAgg)
 	c.register("addfeed", handlerAddFeed)
+	c.register("feeds", handlerFeeds)
 	return c
 }
 
@@ -138,5 +139,16 @@ func handlerAddFeed(s *state, cmd command) error {
 	}
 	fmt.Printf("Feed added!\nid: %v\ncreated at: %v\nname: %v\nurl: %v\nuser: %v",
 		feed.ID, feed.CreatedAt, feed.Name, feed.Url, feed.UserID)
+	return nil
+}
+
+func handlerFeeds(s *state, cmd command) error {
+	feeds, err := s.db.GetFeeds(context.Background())
+	if err != nil {
+		return err
+	}
+	for idx, item := range feeds {
+		fmt.Printf("%d - %s\nurl: %v\nuser: %v\n\n", idx+1, item.Name, item.Url, item.Username.String)
+	}
 	return nil
 }
