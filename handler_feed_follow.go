@@ -44,3 +44,22 @@ func handlerFollowing(s *state, cmd command, user database.User) error {
 	}
 	return nil
 }
+
+func handlerUnfollow(s *state, cmd command, user database.User) error {
+	if len(cmd.args) == 0 {
+		return fmt.Errorf("%s requires an url", cmd.name)
+	}
+	feed, err := s.db.GetFeed(context.Background(), cmd.args[0])
+	if err != nil {
+		return fmt.Errorf("feed not found: %w", err)
+	}
+	args := database.DeleteFeedFollowParams{
+		FeedID: feed.ID,
+		UserID: user.ID,
+	}
+	err = s.db.DeleteFeedFollow(context.Background(), args)
+	if err == nil {
+		fmt.Println("Unfollowed successfully!")
+	}
+	return err
+}
