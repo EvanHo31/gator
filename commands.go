@@ -121,17 +121,17 @@ func handlerAddFeed(s *state, cmd command) error {
 	if len(cmd.args) < 2 {
 		return fmt.Errorf("%s requires 2 arguments: name, url", cmd.name)
 	}
-	user, err := s.db.GetUser(context.Background(), s.cfg.Current_user_name)
-	if err != nil {
-		return fmt.Errorf("user not found: %v", err)
+	if s.cfg.Current_user_id == uuid.Nil {
+		return fmt.Errorf("user login is required\n")
 	}
+	fmt.Printf("current user: %s", s.cfg.Current_user_name)
 	arg := database.CreateFeedParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 		Name:      cmd.args[0],
 		Url:       cmd.args[1],
-		UserID:    user.ID,
+		UserID:    s.cfg.Current_user_id,
 	}
 	feed, err := s.db.CreateFeed(context.Background(), arg)
 	if err != nil {
