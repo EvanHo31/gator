@@ -10,6 +10,10 @@ VALUES (
 )
 RETURNING *;
 
+-- name: GetFeed :one
+Select * from feeds
+where feeds.url=$1;
+
 -- name: GetFeeds :many
 Select feeds.name as name, feeds.url as url , users.name as username from feeds
 left join users
