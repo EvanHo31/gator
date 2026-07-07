@@ -39,7 +39,7 @@ func handlerRegister(s *state, cmd command) error {
 	if err != nil {
 		return err
 	}
-	s.cfg.SetUser(user.Name, user.ID)
+	s.cfg.SetUser(user.Name)
 	fmt.Println("Created a new user")
 	fmt.Printf("id: %v\ncreated_at: %v\nname: %s\n", user.ID, user.CreatedAt, user.Name)
 	return nil
@@ -54,9 +54,20 @@ func handlerLogin(s *state, cmd command) error {
 	if err != nil {
 		return err
 	}
-	if err := s.cfg.SetUser(user.Name, user.ID); err != nil {
+	if err := s.cfg.SetUser(user.Name); err != nil {
 		return err
 	}
 	fmt.Println("set username to", s.cfg.Current_user_name)
 	return nil
+}
+
+func middlewareLoggedIn(hdl func(s *state, cmd command, user database.User) error) func(s *state, cmd command) error {
+	modfunc := func(s *state, cmd command) error {
+		user, err := s.db.GetUser(context.Background(), s.cfg.Current_user_name)
+		if err != nil {
+			return fmt.Errorf("user login is required\nerror: %w", err)
+		}
+		return hdl(s, cmd, user)
+	}
+	return modfunc
 }
