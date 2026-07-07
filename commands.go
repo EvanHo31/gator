@@ -152,3 +152,30 @@ func handlerFeeds(s *state, cmd command) error {
 	}
 	return nil
 }
+
+func handlerFollow(s *state, cmd command) error {
+	if len(cmd.args) == 0 {
+		return fmt.Errorf("%s requires an url", cmd.name)
+	}
+	url := cmd.args[0]
+	feed, err := s.db.GetFeed(context.Background(), url)
+	if err != nil {
+		return fmt.Errorf("feed not found - %s\n%v\n", url, err)
+	}
+	if s.cfg.Current_user_id == uuid.Nil {
+		return fmt.Errorf("user login is requried")
+	}
+	args := database.CreateFeedFollowsParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		UserID:    s.cfg.Current_user_id,
+		FeedID:    feed.ID,
+	}
+	res, err := s.db.CreateFeedFollows(context.Background(), args)
+	if err != nil {
+		return fmt.Errorf("unable to follow feed\nerror: %v", err)
+	}
+	fmt.Printf("Following feed: %s\nuser: %s\n", res.FeedName, res.UserName)
+	return nil
+}
