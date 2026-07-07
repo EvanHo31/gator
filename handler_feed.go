@@ -9,21 +9,18 @@ import (
 	"github.com/google/uuid"
 )
 
-func handlerAddFeed(s *state, cmd command) error {
+func handlerAddFeed(s *state, cmd command, user database.User) error {
 	if len(cmd.args) < 2 {
 		return fmt.Errorf("%s requires 2 arguments: name, url", cmd.name)
 	}
-	if s.cfg.Current_user_id == uuid.Nil {
-		return fmt.Errorf("user login is required\n")
-	}
-	fmt.Printf("current user: %s\n", s.cfg.Current_user_name)
+	fmt.Printf("current user: %s\n", user.Name)
 	arg := database.CreateFeedParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 		Name:      cmd.args[0],
 		Url:       cmd.args[1],
-		UserID:    s.cfg.Current_user_id,
+		UserID:    user.ID,
 	}
 	feed, err := s.db.CreateFeed(context.Background(), arg)
 	if err != nil {
@@ -34,7 +31,7 @@ func handlerAddFeed(s *state, cmd command) error {
 	err = handlerFollow(s, command{
 		name: "follow",
 		args: []string{feed.Url},
-	})
+	}, user)
 	if err != nil {
 		return fmt.Errorf("unable to follow newly created feed\nerror: %v", err)
 	}
