@@ -21,7 +21,7 @@ type RSSFeed struct {
 func (r *RSSFeed) PrintTitles() {
 	fmt.Printf("Channel-%s (%s)\n", r.Channel.Title, r.Channel.Link)
 	for idx, item := range r.Channel.Item {
-		fmt.Printf("  %d: %s\n", idx+1, item.Title)
+		fmt.Printf("  %d: %s - %s\n", idx+1, item.Title, item.PubDate)
 	}
 	fmt.Println("---------------")
 }
