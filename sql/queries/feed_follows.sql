@@ -28,3 +28,6 @@ inner join users
     on feed_follows.user_id = users.id
 where users.name = $1;
 
+-- name: DeleteFeedFollow :exec
+delete from feed_follows
+where feed_id = $1 and user_id = $2;
