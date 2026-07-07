@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"time"
 
 	"github.com/EvanHo31/gator/internal/database"
+	"github.com/google/uuid"
 )
 
 func handlerAgg(s *state, cmd command) error {
@@ -30,11 +32,11 @@ func scrapeFeeds(s *state) {
 		fmt.Println("Unable to get next feed to fetch")
 		return
 	}
-	args := database.MarkFeedFetchedParams{
+	markParams := database.MarkFeedFetchedParams{
 		ID:        nextFeed.ID,
 		UpdatedAt: time.Now(),
 	}
-	nextFeed, err = s.db.MarkFeedFetched(context.Background(), args)
+	nextFeed, err = s.db.MarkFeedFetched(context.Background(), markParams)
 	if err != nil {
 		fmt.Println("Failed to mark feed")
 		return
@@ -43,5 +45,41 @@ func scrapeFeeds(s *state) {
 	if err != nil {
 		fmt.Printf("Failed to fecth feed - %s\nerror: %v\n", nextFeed.Url, err)
 	}
-	feed.PrintTitles()
+	// feed.PrintTitles()
+	savePost(s, feed, nextFeed.ID)
+}
+
+func savePost(s *state, feed *RSSFeed, feedID uuid.UUID) {
+	for _, item := range feed.Channel.Item {
+		pubdate, err := time.Parse(item.PubDate, item.PubDate)
+		if err != nil {
+			pubdate = time.Now()
+		}
+		args := database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+			Title:       item.Title,
+			Url:         item.Link,
+			Description: convertNullString(item.Description),
+			PublishedAt: pubdate,
+			FeedID:      feedID,
+		}
+		_, err = s.db.CreatePost(context.Background(), args)
+		if err != nil {
+			fmt.Printf("unable to save post: %v\n", err)
+		}
+	}
+	fmt.Println("Saved posts successfully!")
+	return
+}
+
+func convertNullString(s string) sql.NullString {
+	if len(s) == 0 {
+		return sql.NullString{Valid: false}
+	}
+	return sql.NullString{
+		String: s,
+		Valid:  true,
+	}
 }
