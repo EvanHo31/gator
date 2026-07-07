@@ -29,6 +29,8 @@ func initCommmands() commands {
 	c.register("agg", handlerAgg)
 	c.register("addfeed", handlerAddFeed)
 	c.register("feeds", handlerFeeds)
+	c.register("follow", handlerFollow)
+	c.register("following", handlerFollowing)
 	return c
 }
 
@@ -124,7 +126,7 @@ func handlerAddFeed(s *state, cmd command) error {
 	if s.cfg.Current_user_id == uuid.Nil {
 		return fmt.Errorf("user login is required\n")
 	}
-	fmt.Printf("current user: %s", s.cfg.Current_user_name)
+	fmt.Printf("current user: %s\n", s.cfg.Current_user_name)
 	arg := database.CreateFeedParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
@@ -139,6 +141,13 @@ func handlerAddFeed(s *state, cmd command) error {
 	}
 	fmt.Printf("Feed added!\nid: %v\ncreated at: %v\nname: %v\nurl: %v\nuser: %v",
 		feed.ID, feed.CreatedAt, feed.Name, feed.Url, feed.UserID)
+	err = handlerFollow(s, command{
+		name: "follow",
+		args: []string{feed.Url},
+	})
+	if err != nil {
+		return fmt.Errorf("unable to follow newly created feed\nerror: %v", err)
+	}
 	return nil
 }
 
@@ -177,5 +186,17 @@ func handlerFollow(s *state, cmd command) error {
 		return fmt.Errorf("unable to follow feed\nerror: %v", err)
 	}
 	fmt.Printf("Following feed: %s\nuser: %s\n", res.FeedName, res.UserName)
+	return nil
+}
+
+func handlerFollowing(s *state, cmd command) error {
+	feeds, err := s.db.GetFeedFollowsForUser(context.Background(), s.cfg.Current_user_name)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s is following feed(s):\n", s.cfg.Current_user_name)
+	for idx, feed := range feeds {
+		fmt.Printf("%d - %s\n", idx, feed.FeedName)
+	}
 	return nil
 }
