@@ -1,0 +1,49 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/EvanHo31/gator/internal/database"
+	"github.com/google/uuid"
+)
+
+func handlerFollow(s *state, cmd command) error {
+	if len(cmd.args) == 0 {
+		return fmt.Errorf("%s requires an url", cmd.name)
+	}
+	url := cmd.args[0]
+	feed, err := s.db.GetFeed(context.Background(), url)
+	if err != nil {
+		return fmt.Errorf("feed not found - %s\n%v\n", url, err)
+	}
+	if s.cfg.Current_user_id == uuid.Nil {
+		return fmt.Errorf("user login is requried")
+	}
+	args := database.CreateFeedFollowsParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		UserID:    s.cfg.Current_user_id,
+		FeedID:    feed.ID,
+	}
+	res, err := s.db.CreateFeedFollows(context.Background(), args)
+	if err != nil {
+		return fmt.Errorf("unable to follow feed\nerror: %v", err)
+	}
+	fmt.Printf("Following feed: %s\nuser: %s\n", res.FeedName, res.UserName)
+	return nil
+}
+
+func handlerFollowing(s *state, cmd command) error {
+	feeds, err := s.db.GetFeedFollowsForUser(context.Background(), s.cfg.Current_user_name)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s is following feed(s):\n", s.cfg.Current_user_name)
+	for idx, feed := range feeds {
+		fmt.Printf("%d - %s\n", idx, feed.FeedName)
+	}
+	return nil
+}
