@@ -56,7 +56,7 @@ func handlerLogin(s *state, cmd command) error {
 	if err != nil {
 		return err
 	}
-	if err := s.cfg.SetUser(user.Name); err != nil {
+	if err := s.cfg.SetUser(user.Name, user.ID); err != nil {
 		return err
 	}
 	fmt.Println("set username to", s.cfg.Current_user_name)
@@ -78,7 +78,7 @@ func handlerRegister(s *state, cmd command) error {
 	if err != nil {
 		return err
 	}
-	s.cfg.SetUser(user.Name)
+	s.cfg.SetUser(user.Name, user.ID)
 	fmt.Println("Created a new user")
 	fmt.Printf("id: %v\ncreated_at: %v\nname: %s\n", user.ID, user.CreatedAt, user.Name)
 	return nil

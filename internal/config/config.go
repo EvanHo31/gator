@@ -5,17 +5,21 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/google/uuid"
 )
 
 type Config struct {
 	Db_url            string `json:"db_url"`
 	Current_user_name string `json:"current_user_name"`
+	Current_user_id   uuid.UUID
 }
 
 const configFileName = ".gatorconfig.json"
 
-func (c *Config) SetUser(username string) error {
+func (c *Config) SetUser(username string, id uuid.UUID) error {
 	c.Current_user_name = username
+	c.Current_user_id = id
 	err := write(*c)
 	if err != nil {
 		return fmt.Errorf("error writing %s: %v", configFileName, err)
