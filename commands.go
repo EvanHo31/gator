@@ -27,6 +27,7 @@ func initCommmands() commands {
 	c.register("reset", handlerReset)
 	c.register("users", handlerUsers)
 	c.register("agg", handlerAgg)
+	c.register("addfeed", handlerAddFeed)
 	return c
 }
 
@@ -112,5 +113,30 @@ func handlerAgg(s *state, cmd command) error {
 		return fmt.Errorf("Unable to fetch from %s\nerror: %v", url, err)
 	}
 	fmt.Printf("---RSSFeed---\n%v\n", *feed)
+	return nil
+}
+
+func handlerAddFeed(s *state, cmd command) error {
+	if len(cmd.args) < 2 {
+		return fmt.Errorf("%s requires 2 arguments: name, url", cmd.name)
+	}
+	user, err := s.db.GetUser(context.Background(), s.cfg.Current_user_name)
+	if err != nil {
+		return fmt.Errorf("user not found: %v", err)
+	}
+	arg := database.CreateFeedParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		Name:      cmd.args[0],
+		Url:       cmd.args[1],
+		UserID:    user.ID,
+	}
+	feed, err := s.db.CreateFeed(context.Background(), arg)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Feed added!\nid: %v\ncreated at: %v\nname: %v\nurl: %v\nuser: %v",
+		feed.ID, feed.CreatedAt, feed.Name, feed.Url, feed.UserID)
 	return nil
 }
