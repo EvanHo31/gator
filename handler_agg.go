@@ -23,7 +23,6 @@ func handlerAgg(s *state, cmd command) error {
 	for ; ; <-ticker.C {
 		scrapeFeeds(s)
 	}
-	return nil
 }
 
 func scrapeFeeds(s *state) {
@@ -71,7 +70,6 @@ func savePost(s *state, feed *RSSFeed, feedID uuid.UUID) {
 		}
 	}
 	fmt.Println("Saved posts successfully!")
-	return
 }
 
 func convertNullString(s string) sql.NullString {
