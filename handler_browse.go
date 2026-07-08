@@ -27,7 +27,7 @@ func handlerBrowse(s *state, cmd command, user database.User) error {
 	}
 	fmt.Println("Browsing posts for user", user.Name)
 	for idx, post := range posts {
-		fmt.Printf("%d-%s\n link: %s\n", idx+1, post.Title, post.Url)
+		fmt.Printf("%d-%s\ndescription: %s\nlink-> %s\n\n", idx+1, post.Title, post.Description.String, post.Url)
 	}
 	return nil
 }
