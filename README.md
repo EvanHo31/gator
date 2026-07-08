@@ -126,7 +126,7 @@ List of available commnads:
 >```
 >gator agg 1m
 >```
-> will collect RSS feeds at 1 minutes interval, the command will run indefinately until it is terminated with `Ctrl+C`
+> this collects RSS feeds at 1 minutes interval, the command will run indefinitely until it is terminated with `Ctrl+C`
 
 ### addfeed
 > register a RSS feed target for the current user, take a `name` and an `url` as inputs:
